@@ -648,6 +648,155 @@ h3 {
   box-shadow: var(--shadow-soft);
 }
 
+.author-symbol {
+  position: absolute;
+  left: 26px;
+  top: 24px;
+  width: 132px;
+  height: 96px;
+  opacity: 0.88;
+}
+
+.author-symbol::before,
+.author-symbol::after {
+  position: absolute;
+  content: "";
+}
+
+.symbol-feather::before {
+  inset: 6px 24px 18px 30px;
+  border-radius: 78% 12% 78% 16%;
+  background: #fff8ec;
+  transform: rotate(-24deg);
+}
+
+.symbol-feather::after {
+  left: 64px;
+  top: 8px;
+  width: 5px;
+  height: 86px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cover-accent) 58%, #172033);
+  transform: rotate(30deg);
+}
+
+.symbol-mountains::before {
+  left: 2px;
+  bottom: 8px;
+  width: 118px;
+  height: 76px;
+  background: #fff8ec;
+  clip-path: polygon(0 100%, 35% 20%, 52% 58%, 70% 0, 100% 100%);
+}
+
+.symbol-mountains::after {
+  left: 44px;
+  bottom: 47px;
+  width: 48px;
+  height: 28px;
+  background: color-mix(in srgb, var(--cover-accent) 55%, #172033);
+  clip-path: polygon(0 100%, 35% 8%, 54% 70%, 80% 0, 100% 100%);
+}
+
+.symbol-mask::before {
+  left: 14px;
+  top: 16px;
+  width: 104px;
+  height: 68px;
+  border-radius: 52% 52% 44% 44%;
+  background: #fff8ec;
+}
+
+.symbol-mask::after {
+  left: 38px;
+  top: 39px;
+  width: 56px;
+  height: 14px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 12px 50%, #172033 0 7px, transparent 8px),
+    radial-gradient(circle at 44px 50%, #172033 0 7px, transparent 8px);
+  opacity: 0.38;
+}
+
+.symbol-tree::before {
+  left: 58px;
+  top: 22px;
+  width: 13px;
+  height: 70px;
+  border-radius: 999px;
+  background: #fff8ec;
+}
+
+.symbol-tree::after {
+  left: 24px;
+  top: 5px;
+  width: 84px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 62%, #fff8ec 0 22px, transparent 23px),
+    radial-gradient(circle at 55% 36%, #fff8ec 0 30px, transparent 31px),
+    radial-gradient(circle at 72% 66%, #fff8ec 0 23px, transparent 24px);
+}
+
+.symbol-clock::before {
+  left: 24px;
+  top: 4px;
+  width: 88px;
+  height: 88px;
+  border: 10px solid #fff8ec;
+  border-radius: 50%;
+}
+
+.symbol-clock::after {
+  left: 66px;
+  top: 26px;
+  width: 8px;
+  height: 42px;
+  border-radius: 999px;
+  background: #fff8ec;
+  box-shadow: 16px 28px 0 -1px #fff8ec;
+  transform: rotate(-34deg);
+  transform-origin: 50% 80%;
+}
+
+.symbol-pince::before {
+  left: 14px;
+  top: 25px;
+  width: 102px;
+  height: 42px;
+  background:
+    radial-gradient(circle at 22px 22px, transparent 0 20px, #fff8ec 21px 28px, transparent 29px),
+    radial-gradient(circle at 80px 22px, transparent 0 20px, #fff8ec 21px 28px, transparent 29px);
+}
+
+.symbol-pince::after {
+  left: 56px;
+  top: 47px;
+  width: 24px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fff8ec;
+}
+
+.symbol-book::before {
+  left: 18px;
+  top: 16px;
+  width: 96px;
+  height: 64px;
+  border-radius: 10px;
+  background: #fff8ec;
+}
+
+.symbol-book::after {
+  left: 66px;
+  top: 16px;
+  width: 5px;
+  height: 64px;
+  background: color-mix(in srgb, var(--cover-accent) 56%, #172033);
+}
+
 .author-monogram {
   position: absolute;
   left: 22px;

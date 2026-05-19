@@ -475,6 +475,29 @@ function renderAuthorCard(author, className = "") {
   `;
 }
 
+function authorMotif(authorName) {
+  const name = authorProfileName(authorName);
+  if (name === "Александр Пушкин") {
+    return '<span class="author-symbol symbol-feather"></span>';
+  }
+  if (name === "Михаил Лермонтов") {
+    return '<span class="author-symbol symbol-mountains"></span>';
+  }
+  if (name === "Николай Гоголь") {
+    return '<span class="author-symbol symbol-mask"></span>';
+  }
+  if (name === "Иван Тургенев") {
+    return '<span class="author-symbol symbol-tree"></span>';
+  }
+  if (name === "Лев Толстой") {
+    return '<span class="author-symbol symbol-clock"></span>';
+  }
+  if (name === "Антон Чехов") {
+    return '<span class="author-symbol symbol-pince"></span>';
+  }
+  return '<span class="author-symbol symbol-book"></span>';
+}
+
 function renderAuthorPortrait(author) {
   const covers = author.books.slice(0, 4).map((book) => miniCover(book)).join("");
   const letters = initials(author.name);
@@ -483,6 +506,7 @@ function renderAuthorPortrait(author) {
 
   return `
     <div class="author-portrait" style="--cover-accent:${safeAccent}" aria-hidden="true">
+      ${authorMotif(author.name)}
       <div class="author-monogram">${esc(letters)}</div>
       <div class="author-portrait-covers">${covers}</div>
       <div class="author-portrait-caption">

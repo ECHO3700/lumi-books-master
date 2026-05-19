@@ -198,6 +198,170 @@ function coverLines(title) {
   return lines.slice(0, 3);
 }
 
+function coverMotifSvg(book, accent) {
+  const key = book.seedKey || "";
+  const common = 'stroke="#fff8ec" stroke-linecap="round" stroke-linejoin="round"';
+  const dark = 'stroke="#172033" stroke-linecap="round" stroke-linejoin="round"';
+
+  if (key === "pushkin-captains-daughter") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M125 560V328h90v-74h78v74h120v-74h78v74h90v232z" fill="#fff8ec" opacity="0.94"/>
+    <path d="M168 560V392h370v168" fill="${accent}" opacity="0.34"/>
+    <path d="M125 328h90v-74h78v74h120v-74h78v74h90" fill="none" ${dark} stroke-opacity="0.28" stroke-width="14"/>
+    <path d="M248 560V448c0-34 26-62 58-62s58 28 58 62v112" fill="#172033" opacity="0.42"/>
+    <path d="M476 255v-96l86 30-86 30" fill="#fff8ec" opacity="0.92"/>
+  </g>`;
+  }
+
+  if (key === "pushkin-dubrovsky") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M126 572c76-94 139-147 203-160 74-15 132 31 265-64-44 104-104 176-181 216-82 43-172 42-287 8z" fill="#fff8ec" opacity="0.9"/>
+    <path d="M184 535c91-59 164-85 246-108" fill="none" ${dark} stroke-opacity="0.32" stroke-width="14"/>
+    <path d="M194 318l308 226" fill="none" ${common} stroke-width="20"/>
+    <path d="M466 278l70 52-42 57-70-52z" fill="#172033" opacity="0.44"/>
+  </g>`;
+  }
+
+  if (key === "pushkin-belkin") {
+    return `
+  <g filter="url(#shadow)">
+    <rect x="146" y="254" width="344" height="258" rx="24" fill="#fff8ec" opacity="0.94"/>
+    <path d="M180 318h276M180 378h228M180 438h258" fill="none" ${dark} stroke-opacity="0.22" stroke-width="14"/>
+    <path d="M466 544c57-73 86-150 88-230" fill="none" ${common} stroke-width="18"/>
+    <path d="M511 319c-34-16-62-14-86 5 27 4 48 20 63 48" fill="#fff8ec" opacity="0.82"/>
+    <circle cx="506" cy="548" r="18" fill="#fff8ec"/>
+  </g>`;
+  }
+
+  if (key === "lermontov-hero") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M88 574 285 230l96 168 72-124 179 300z" fill="#fff8ec" opacity="0.92"/>
+    <path d="M285 230 88 574h392z" fill="#172033" opacity="0.22"/>
+    <path d="M381 398 285 230l-70 122c56 0 111 15 166 46z" fill="${accent}" opacity="0.42"/>
+    <path d="M160 506c121-43 247-43 379 0" fill="none" ${common} stroke-opacity="0.82" stroke-width="12"/>
+    <circle cx="512" cy="224" r="38" fill="#fff8ec" opacity="0.82"/>
+  </g>`;
+  }
+
+  if (key === "lermontov-mtsyri") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M166 580V338l190-118 190 118v242" fill="#fff8ec" opacity="0.9"/>
+    <path d="M356 220v360" fill="none" ${dark} stroke-opacity="0.22" stroke-width="16"/>
+    <path d="M244 580V438c0-62 50-112 112-112s112 50 112 112v142" fill="#172033" opacity="0.34"/>
+    <path d="M126 470c99 8 160-22 214-92 76 84 152 113 254 92" fill="none" ${common} stroke-width="18"/>
+  </g>`;
+  }
+
+  if (key === "gogol-dead-souls") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M122 494c78-69 165-96 260-79 77 14 137 55 216 38-36 76-110 125-218 146-104 20-190-13-258-105z" fill="#fff8ec" opacity="0.9"/>
+    <circle cx="295" cy="420" r="54" fill="#172033" opacity="0.36"/>
+    <circle cx="445" cy="426" r="54" fill="#172033" opacity="0.36"/>
+    <path d="M315 520c48 24 96 24 144 0" fill="none" ${dark} stroke-opacity="0.32" stroke-width="14"/>
+    <path d="M135 358c104-74 218-98 342-72" fill="none" ${common} stroke-width="17"/>
+  </g>`;
+  }
+
+  if (key === "gogol-overcoat") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M216 214h288l84 138-74 46-36-58v240H242V340l-36 58-74-46z" fill="#fff8ec" opacity="0.93"/>
+    <path d="M360 214v366" fill="none" ${dark} stroke-opacity="0.2" stroke-width="14"/>
+    <path d="M284 292c44 33 108 33 152 0" fill="none" ${dark} stroke-opacity="0.26" stroke-width="14"/>
+    <circle cx="392" cy="385" r="12" fill="#172033" opacity="0.34"/>
+    <circle cx="392" cy="455" r="12" fill="#172033" opacity="0.34"/>
+  </g>`;
+  }
+
+  if (key === "turgenev-fathers") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M130 558c78-151 151-228 222-230 76-2 153 76 235 230z" fill="#fff8ec" opacity="0.88"/>
+    <path d="M360 558V276" fill="none" ${dark} stroke-opacity="0.24" stroke-width="16"/>
+    <path d="M360 374c-70-46-136-54-198-24 76 9 128 45 157 108" fill="${accent}" opacity="0.44"/>
+    <path d="M360 414c72-57 140-73 204-48-76 17-128 61-157 132" fill="#172033" opacity="0.24"/>
+    <circle cx="284" cy="292" r="44" fill="#fff8ec" opacity="0.9"/>
+    <circle cx="452" cy="292" r="44" fill="#172033" opacity="0.28"/>
+  </g>`;
+  }
+
+  if (key === "turgenev-mumu") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M116 540c72-88 150-132 234-132s164 44 240 132c-58 42-135 62-231 62-100 0-181-20-243-62z" fill="#fff8ec" opacity="0.9"/>
+    <path d="M250 410c-22-58-4-106 54-144 20 48 10 94-30 139" fill="#fff8ec" opacity="0.95"/>
+    <path d="M459 410c22-58 4-106-54-144-20 48-10 94 30 139" fill="#fff8ec" opacity="0.95"/>
+    <circle cx="304" cy="512" r="14" fill="#172033" opacity="0.42"/>
+    <circle cx="416" cy="512" r="14" fill="#172033" opacity="0.42"/>
+    <path d="M332 558c20 17 40 17 60 0" fill="none" ${dark} stroke-opacity="0.36" stroke-width="12"/>
+  </g>`;
+  }
+
+  if (key === "tolstoy-after-ball") {
+    return `
+  <g filter="url(#shadow)">
+    <circle cx="360" cy="395" r="178" fill="#fff8ec" opacity="0.9"/>
+    <path d="M360 218v354M183 395h354" fill="none" ${dark} stroke-opacity="0.18" stroke-width="14"/>
+    <path d="M249 506c62-120 135-182 219-186-36 68-31 134 15 198-78 35-156 31-234-12z" fill="${accent}" opacity="0.46"/>
+    <path d="M238 266c71 45 152 47 244 6" fill="none" ${common} stroke-width="16"/>
+  </g>`;
+  }
+
+  if (key === "tolstoy-prisoner") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M94 588 278 258l82 146 70-122 196 306z" fill="#fff8ec" opacity="0.9"/>
+    <path d="M154 548c116-36 225-36 328 0" fill="none" ${common} stroke-width="16"/>
+    <path d="M214 470c36-58 82-86 138-84 56 2 100 32 132 90" fill="none" ${dark} stroke-opacity="0.28" stroke-width="16"/>
+    <path d="M322 384v132M398 392v132" fill="none" ${dark} stroke-opacity="0.32" stroke-width="12"/>
+  </g>`;
+  }
+
+  if (key === "chekhov-ward-six") {
+    return `
+  <g filter="url(#shadow)">
+    <rect x="162" y="226" width="396" height="342" rx="34" fill="#fff8ec" opacity="0.92"/>
+    <path d="M242 226v342M320 226v342M398 226v342M476 226v342" fill="none" ${dark} stroke-opacity="0.18" stroke-width="12"/>
+    <path d="M162 356h396" fill="none" ${dark} stroke-opacity="0.18" stroke-width="12"/>
+    <circle cx="360" cy="448" r="58" fill="${accent}" opacity="0.36"/>
+    <text x="360" y="466" text-anchor="middle" fill="#172033" font-family="Inter, Arial, sans-serif" font-size="48" font-weight="820" opacity="0.62">6</text>
+  </g>`;
+  }
+
+  if (key === "chekhov-iodine") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M242 570c-20-112 3-203 69-272 52 58 67 127 45 208 58-51 121-66 189-45-51 76-126 112-225 109z" fill="#fff8ec" opacity="0.9"/>
+    <circle cx="303" cy="274" r="46" fill="#fff8ec" opacity="0.92"/>
+    <path d="M380 294c54-22 104-17 150 15" fill="none" ${common} stroke-width="16"/>
+    <path d="M278 435c68 54 146 69 234 45" fill="none" ${dark} stroke-opacity="0.24" stroke-width="14"/>
+  </g>`;
+  }
+
+  if (key === "chekhov-lady-dog") {
+    return `
+  <g filter="url(#shadow)">
+    <path d="M172 554c86-96 174-144 264-144 60 0 112 20 156 60-72 88-157 132-256 132-61 0-116-16-164-48z" fill="#fff8ec" opacity="0.9"/>
+    <path d="M284 410c-16-72 14-127 90-166 25 64 10 119-46 166" fill="#fff8ec" opacity="0.95"/>
+    <path d="M408 410c18-62 59-95 124-100-4 65-39 105-106 120" fill="#fff8ec" opacity="0.9"/>
+    <path d="M144 308c72-72 145-72 218 0s146 72 218 0" fill="none" ${common} stroke-width="16"/>
+    <circle cx="330" cy="512" r="13" fill="#172033" opacity="0.4"/>
+  </g>`;
+  }
+
+  return `
+  <g filter="url(#shadow)">
+    <path d="M78 168h358c36 0 65 29 65 65v360c0 36-29 65-65 65H78z" fill="url(#paper)" opacity="0.96"/>
+    <path d="M133 226h304M133 286h304M133 346h230M133 456h304M133 516h248" fill="none" ${dark} stroke-opacity="0.18" stroke-width="14"/>
+    <rect x="102" y="144" width="42" height="546" rx="21" fill="#172033" opacity="0.22"/>
+  </g>`;
+}
+
 function generatedCoverSvg(book) {
   const accent = /^#[0-9a-f]{6}$/i.test(book.accent) ? book.accent : "#1f5f97";
   const titleLines = coverLines(book.title);
@@ -215,6 +379,7 @@ function generatedCoverSvg(book) {
       return `<text x="70" y="${y}" fill="#fff8ec" font-family="Inter, Arial, sans-serif" font-size="58" font-weight="820">${escapeXml(line)}</text>`;
     })
     .join("");
+  const motifSvg = coverMotifSvg(book, accent);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1000" role="img" aria-labelledby="title desc">
@@ -238,11 +403,9 @@ function generatedCoverSvg(book) {
   <circle cx="575" cy="156" r="94" fill="#fff8ec" opacity="0.14"/>
   <circle cx="585" cy="166" r="56" fill="#fff8ec" opacity="0.22"/>
   <path d="M0 668c103-70 205-85 330-33 144 61 250 47 390-42v407H0z" fill="#111827" opacity="0.68"/>
-  <path d="M78 168h358c36 0 65 29 65 65v360c0 36-29 65-65 65H78z" fill="url(#paper)" filter="url(#shadow)" opacity="0.96"/>
-  <path d="M133 226h304M133 286h304M133 346h230M133 456h304M133 516h248" fill="none" stroke="#172033" stroke-opacity="0.18" stroke-width="14" stroke-linecap="round"/>
-  <rect x="102" y="144" width="42" height="546" rx="21" fill="#172033" opacity="0.22"/>
-  <circle cx="530" cy="498" r="94" fill="#172033" opacity="0.26"/>
-  <text x="530" y="530" text-anchor="middle" fill="#fff8ec" font-family="Inter, Arial, sans-serif" font-size="78" font-weight="820">${escapeXml(initials)}</text>
+  ${motifSvg}
+  <circle cx="566" cy="588" r="76" fill="#172033" opacity="0.28"/>
+  <text x="566" y="616" text-anchor="middle" fill="#fff8ec" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="820">${escapeXml(initials)}</text>
   ${titleSvg}
   <text x="74" y="932" fill="#f3e7cf" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="680">${author}</text>
 </svg>`;
