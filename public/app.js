@@ -15,6 +15,7 @@ const state = {
   user: null,
   books: [],
   collections: [],
+  progress: [],
   activeBook: null,
   readerPage: 0,
   isTurningPage: false,
@@ -25,6 +26,7 @@ const state = {
   search: "",
   authMode: "login",
   pendingBookId: null,
+  progressSaveTimer: null,
   editingId: null,
   editingBook: null,
   theme: localStorage.getItem("lumi-theme") || "light",
@@ -178,6 +180,29 @@ async function loadCollections() {
   state.collections = payload.collections;
 }
 
+async function loadProgress() {
+  if (!state.user) {
+    state.progress = [];
+    return;
+  }
+  const payload = await api("/api/me/progress");
+  state.progress = payload.progress || [];
+}
+
+function progressFor(bookId) {
+  return state.progress.find((record) => record.bookId === bookId);
+}
+
+function upsertProgress(record) {
+  const index = state.progress.findIndex((item) => item.bookId === record.bookId);
+  if (index >= 0) state.progress[index] = record;
+  else state.progress.unshift(record);
+}
+
+function bookProgressPercent(bookId) {
+  return Math.min(100, Math.max(0, Number(progressFor(bookId)?.percent || 0)));
+}
+
 function initials(name) {
   return String(name || "U")
     .trim()
@@ -216,6 +241,7 @@ function renderAccount() {
     try {
       await api("/api/auth/logout", { method: "POST" });
       state.user = null;
+      state.progress = [];
       state.activeBook = null;
       state.activeAuthor = null;
       state.view = "library";
@@ -398,8 +424,15 @@ function recommendedAuthors(authorName, limit = 4) {
 
 function renderBookCards(books) {
   return books
-    .map(
-      (book) => `
+    .map((book) => {
+      const progress = progressFor(book.id);
+      const percent = bookProgressPercent(book.id);
+      const status = progress?.completed
+        ? "Прочитано"
+        : percent > 0
+          ? `${percent}% прочитано`
+          : "";
+      return `
         <button class="book-card" type="button" data-book-id="${esc(book.id)}" aria-label="Открыть ${esc(book.title)}">
           ${bookCover(book)}
           <span class="book-meta">
@@ -407,6 +440,12 @@ function renderBookCards(books) {
             <h3>${esc(book.title)}</h3>
             <p class="book-author">${esc(book.author)}</p>
             <p class="book-summary">${esc(book.summary)}</p>
+            ${
+              status
+                ? `<span class="book-progress-label">${esc(status)}</span>
+                   <span class="book-progress-bar" aria-hidden="true"><span style="width:${percent}%"></span></span>`
+                : ""
+            }
             <span class="book-facts">
               <span>${book.stats.pages} стр.</span>
               <span class="dot" aria-hidden="true"></span>
@@ -414,8 +453,8 @@ function renderBookCards(books) {
             </span>
           </span>
         </button>
-      `
-    )
+      `;
+    })
     .join("");
 }
 
@@ -449,6 +488,62 @@ function renderAuthorsSection() {
         </div>
       </div>
       <div class="author-grid">${authors.map((author) => renderAuthorCard(author)).join("")}</div>
+    </section>
+  `;
+}
+
+function renderReadingProgressSection() {
+  if (!state.user || !state.progress.length) return "";
+  const byId = new Map(state.books.map((book) => [book.id, book]));
+  const active = state.progress
+    .filter((record) => !record.completed && record.percent > 0)
+    .map((record) => byId.get(record.bookId))
+    .filter(Boolean)
+    .slice(0, 4);
+  const completed = state.progress
+    .filter((record) => record.completed)
+    .map((record) => byId.get(record.bookId))
+    .filter(Boolean)
+    .slice(0, 6);
+
+  if (!active.length && !completed.length) return "";
+
+  return `
+    <section class="progress-section" aria-label="Прогресс чтения">
+      ${
+        active.length
+          ? `<div class="section-title">
+              <div>
+                <p class="eyebrow">Прогресс</p>
+                <h2>Продолжить чтение</h2>
+              </div>
+            </div>
+            <div class="book-grid compact">${renderBookCards(active)}</div>`
+          : ""
+      }
+      ${
+        completed.length
+          ? `<div class="section-title compact-title">
+              <div>
+                <p class="eyebrow">История</p>
+                <h2>Прочитанные книги</h2>
+              </div>
+            </div>
+            <div class="completed-list">
+              ${completed
+                .map((book) => `
+                  <button class="completed-book" type="button" data-book-id="${esc(book.id)}">
+                    ${miniCover(book)}
+                    <span>
+                      <strong>${esc(book.title)}</strong>
+                      <small>${esc(book.author)}</small>
+                    </span>
+                  </button>
+                `)
+                .join("")}
+            </div>`
+          : ""
+      }
     </section>
   `;
 }
@@ -537,6 +632,7 @@ function renderLibrary() {
       </div>
     </section>
     ${renderCollections()}
+    ${renderReadingProgressSection()}
     ${renderAuthorsSection()}
     ${
       collection
@@ -686,9 +782,10 @@ async function openBook(id, trigger) {
   try {
     trigger?.classList.add("is-opening");
     const payload = await api(`/api/books/${encodeURIComponent(id)}`);
+    const progress = progressFor(id);
     await withPageTransition(() => {
       state.activeBook = payload.book;
-      state.readerPage = 0;
+      state.readerPage = progress?.completed ? 0 : Number(progress?.page || 0);
       state.view = "reader";
       render();
       window.scrollTo({ top: 0, behavior: "auto" });
@@ -707,6 +804,32 @@ function updateReaderProgress() {
   const current = Number(app.dataset.readerPage || 0);
   const value = total <= 1 ? 100 : (current / (total - 1)) * 100;
   progress.style.setProperty("--progress", `${Math.min(100, Math.max(0, value))}%`);
+}
+
+function saveReaderProgress(pages, immediate = false) {
+  if (!state.user || !state.activeBook) return;
+  window.clearTimeout(state.progressSaveTimer);
+
+  const persist = async () => {
+    const totalPages = Math.max(1, pages.length);
+    const completed = state.readerPage >= totalPages - 1;
+    try {
+      const payload = await api(`/api/me/progress/${encodeURIComponent(state.activeBook.id)}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          page: state.readerPage,
+          totalPages,
+          completed
+        })
+      });
+      upsertProgress(payload.progress);
+    } catch (error) {
+      console.warn("Reading progress was not saved", error);
+    }
+  };
+
+  if (immediate) persist();
+  else state.progressSaveTimer = window.setTimeout(persist, 450);
 }
 
 function normalizeBookText(content) {
@@ -926,6 +1049,7 @@ async function setReaderPage(nextPage, pages) {
       renderReader();
       window.scrollTo({ top: 0, behavior: "auto" });
     }, transitionType);
+    saveReaderProgress(pages);
   } finally {
     state.isTurningPage = false;
   }
@@ -1039,6 +1163,7 @@ function renderReader() {
     renderReader();
   });
   updateReaderProgress();
+  saveReaderProgress(pages, true);
 }
 
 function looksLikeMojibake(text) {
@@ -1430,6 +1555,7 @@ async function submitAuth(event) {
       body: JSON.stringify(body)
     });
     state.user = payload.user;
+    await loadProgress();
     closeAuth();
     render();
     showToast(isRegister ? "Аккаунт создан" : "Вход выполнен");
@@ -1526,6 +1652,7 @@ applyFontScale();
 
 try {
   await Promise.all([loadSession(), loadBooks(), loadCollections()]);
+  await loadProgress();
   render();
 } catch (error) {
   app.innerHTML = `

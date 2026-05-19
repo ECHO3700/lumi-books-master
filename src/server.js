@@ -161,6 +161,17 @@ function publicBook(book, includeContent = false) {
   return base;
 }
 
+function publicProgress(progress) {
+  return {
+    bookId: progress.bookId,
+    page: progress.page,
+    totalPages: progress.totalPages,
+    percent: progress.percent,
+    completed: Boolean(progress.completed),
+    updatedAt: progress.updatedAt
+  };
+}
+
 function publicCollection(collection) {
   const bookIds = (collection.bookKeys || collection.bookIds || [])
     .map((keyOrId) => {
@@ -204,6 +215,7 @@ async function loadDb() {
 function syncSeedData() {
   db.books ||= [];
   db.collections ||= [];
+  db.readingProgress ||= [];
 
   for (const seed of seedBooks) {
     const existing = db.books.find(
@@ -230,6 +242,10 @@ function syncSeedData() {
   }
 
   db.collections = seedCollections.map((collection) => ({ ...collection }));
+  const existingBookIds = new Set(db.books.map((book) => book.id));
+  db.readingProgress = db.readingProgress.filter((progress) =>
+    existingBookIds.has(progress.bookId)
+  );
 }
 
 async function saveDb() {
@@ -618,6 +634,59 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  if (req.method === "GET" && url.pathname === "/api/me/progress") {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const bookIds = new Set(db.books.map((book) => book.id));
+    const progress = db.readingProgress
+      .filter((record) => record.userId === user.id && bookIds.has(record.bookId))
+      .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+      .map((record) => publicProgress(record));
+    sendJson(res, 200, { progress });
+    return;
+  }
+
+  const progressMatch = url.pathname.match(/^\/api\/me\/progress\/([^/]+)$/);
+
+  if (req.method === "PUT" && progressMatch) {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const bookId = decodeURIComponent(progressMatch[1]);
+    const book = db.books.find((candidate) => candidate.id === bookId);
+    if (!book) return sendError(res, 404, "Книга не найдена");
+
+    const body = await readJsonBody(req);
+    const totalPages = Math.max(1, Math.min(Number(body.totalPages) || 1, 10000));
+    const page = Math.max(
+      0,
+      Math.min(Math.floor(Number(body.page) || 0), totalPages - 1)
+    );
+    const percent = totalPages <= 1 ? 100 : Math.round((page / (totalPages - 1)) * 100);
+    const completed = Boolean(body.completed) || percent >= 98;
+    const existing = db.readingProgress.find(
+      (record) => record.userId === user.id && record.bookId === book.id
+    );
+    const next = {
+      userId: user.id,
+      bookId: book.id,
+      page,
+      totalPages,
+      percent,
+      completed,
+      updatedAt: nowIso()
+    };
+
+    if (existing) {
+      Object.assign(existing, next);
+    } else {
+      db.readingProgress.push({ id: crypto.randomUUID(), createdAt: nowIso(), ...next });
+    }
+
+    await saveDb();
+    sendJson(res, 200, { progress: publicProgress(existing || next) });
+    return;
+  }
+
   const bookMatch = url.pathname.match(/^\/api\/books\/([^/]+)$/);
 
   if (req.method === "GET" && bookMatch) {
@@ -669,6 +738,9 @@ async function handleApi(req, res, url) {
     if (!user) return;
     const index = db.books.findIndex((candidate) => candidate.id === bookMatch[1]);
     if (index === -1) return sendError(res, 404, "Книга не найдена");
+    db.readingProgress = db.readingProgress.filter(
+      (record) => record.bookId !== db.books[index].id
+    );
     db.books.splice(index, 1);
     await saveDb();
     sendJson(res, 200, { ok: true });

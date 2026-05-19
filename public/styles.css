@@ -122,6 +122,7 @@ body[data-view="reader"] .shell {
 .book-card,
 .collection-card,
 .author-card,
+.completed-book,
 .stat,
 .modal-card,
 .toast,
@@ -172,6 +173,7 @@ body[data-view="reader"] .shell {
 .book-card:focus-visible,
 .collection-card:focus-visible,
 .author-card:focus-visible,
+.completed-book:focus-visible,
 .field input:focus-visible,
 .field textarea:focus-visible,
 .field select:focus-visible {
@@ -665,6 +667,10 @@ h3 {
   gap: 18px;
 }
 
+.book-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
 .book-card {
   position: relative;
   isolation: isolate;
@@ -855,6 +861,65 @@ h3 {
   flex-wrap: wrap;
   margin-top: 2px;
   font-size: 13px;
+}
+
+.book-progress-label {
+  color: color-mix(in srgb, var(--accent) 78%, var(--text));
+  font-size: 13px;
+  font-weight: 760;
+}
+
+.book-progress-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+
+.book-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.progress-section {
+  display: grid;
+  gap: 16px;
+}
+
+.compact-title {
+  margin-top: 4px;
+}
+
+.completed-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.completed-book {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 70px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.completed-book strong,
+.completed-book small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.completed-book small {
+  margin-top: 3px;
+  color: var(--muted);
 }
 
 .dot {
