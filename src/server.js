@@ -143,6 +143,11 @@ function bookStats(content) {
   };
 }
 
+function generatedCoverPath(book) {
+  const key = encodeURIComponent(book.seedKey || book.id);
+  return `/generated-covers/${key}.svg`;
+}
+
 function publicBook(book, includeContent = false) {
   const base = {
     id: book.id,
@@ -151,7 +156,7 @@ function publicBook(book, includeContent = false) {
     author: book.author,
     category: book.category,
     summary: book.summary,
-    coverUrl: book.coverUrl,
+    coverUrl: book.coverUrl || generatedCoverPath(book),
     accent: book.accent,
     createdAt: book.createdAt,
     updatedAt: book.updatedAt || book.createdAt,
@@ -159,6 +164,97 @@ function publicBook(book, includeContent = false) {
   };
   if (includeContent) base.content = book.content;
   return base;
+}
+
+function escapeXml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => {
+    const map = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&apos;"
+    };
+    return map[char];
+  });
+}
+
+function coverLines(title) {
+  const words = String(title || "Книга").trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (next.length > 15 && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+
+  if (current) lines.push(current);
+  return lines.slice(0, 3);
+}
+
+function generatedCoverSvg(book) {
+  const accent = /^#[0-9a-f]{6}$/i.test(book.accent) ? book.accent : "#1f5f97";
+  const titleLines = coverLines(book.title);
+  const author = escapeXml(book.author || "Lumi Books");
+  const initials = String(book.author || "LB")
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const titleSvg = titleLines
+    .map((line, index) => {
+      const y = 716 + index * 66;
+      return `<text x="70" y="${y}" fill="#fff8ec" font-family="Inter, Arial, sans-serif" font-size="58" font-weight="820">${escapeXml(line)}</text>`;
+    })
+    .join("");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1000" role="img" aria-labelledby="title desc">
+  <title id="title">${escapeXml(book.title)}</title>
+  <desc id="desc">Минималистичная обложка Lumi Books для книги ${escapeXml(book.title)}.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff3d8"/>
+      <stop offset="0.42" stop-color="${accent}"/>
+      <stop offset="1" stop-color="#172033"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff8ec"/>
+      <stop offset="1" stop-color="#e2d2b5"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#172033" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="720" height="1000" rx="44" fill="url(#bg)"/>
+  <circle cx="575" cy="156" r="94" fill="#fff8ec" opacity="0.14"/>
+  <circle cx="585" cy="166" r="56" fill="#fff8ec" opacity="0.22"/>
+  <path d="M0 668c103-70 205-85 330-33 144 61 250 47 390-42v407H0z" fill="#111827" opacity="0.68"/>
+  <path d="M78 168h358c36 0 65 29 65 65v360c0 36-29 65-65 65H78z" fill="url(#paper)" filter="url(#shadow)" opacity="0.96"/>
+  <path d="M133 226h304M133 286h304M133 346h230M133 456h304M133 516h248" fill="none" stroke="#172033" stroke-opacity="0.18" stroke-width="14" stroke-linecap="round"/>
+  <rect x="102" y="144" width="42" height="546" rx="21" fill="#172033" opacity="0.22"/>
+  <circle cx="530" cy="498" r="94" fill="#172033" opacity="0.26"/>
+  <text x="530" y="530" text-anchor="middle" fill="#fff8ec" font-family="Inter, Arial, sans-serif" font-size="78" font-weight="820">${escapeXml(initials)}</text>
+  ${titleSvg}
+  <text x="74" y="932" fill="#f3e7cf" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="680">${author}</text>
+</svg>`;
+}
+
+function sendSvg(res, status, svg, extraHeaders = {}) {
+  res.writeHead(status, {
+    "Content-Type": "image/svg+xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600",
+    ...extraHeaders
+  });
+  res.end(svg);
 }
 
 function publicProgress(progress) {
@@ -800,6 +896,21 @@ async function handleRequest(req, res) {
   try {
     if (url.pathname.startsWith("/api/")) {
       await handleApi(req, res, url);
+      return;
+    }
+
+    const generatedCoverMatch = url.pathname.match(/^\/generated-covers\/([^/]+)\.svg$/);
+    if ((req.method === "GET" || req.method === "HEAD") && generatedCoverMatch) {
+      const key = decodeURIComponent(generatedCoverMatch[1]);
+      const book = db.books.find(
+        (candidate) => candidate.seedKey === key || candidate.id === key
+      );
+      if (!book) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Not found");
+        return;
+      }
+      sendSvg(res, 200, generatedCoverSvg(book));
       return;
     }
 

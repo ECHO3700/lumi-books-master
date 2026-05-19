@@ -475,6 +475,24 @@ function renderAuthorCard(author, className = "") {
   `;
 }
 
+function renderAuthorPortrait(author) {
+  const covers = author.books.slice(0, 4).map((book) => miniCover(book)).join("");
+  const letters = initials(author.name);
+  const primary = author.books[0]?.accent || "#1f5f97";
+  const safeAccent = /^#[0-9a-f]{6}$/i.test(primary) ? primary : "#1f5f97";
+
+  return `
+    <div class="author-portrait" style="--cover-accent:${safeAccent}" aria-hidden="true">
+      <div class="author-monogram">${esc(letters)}</div>
+      <div class="author-portrait-covers">${covers}</div>
+      <div class="author-portrait-caption">
+        <strong>${author.books.length}</strong>
+        <span>книг автора</span>
+      </div>
+    </div>
+  `;
+}
+
 function renderAuthorsSection() {
   const authors = libraryAuthorRecommendations();
   if (!authors.length) return "";
@@ -719,6 +737,7 @@ function renderAuthorPage() {
           <p class="author-description-large">${esc(description)}</p>
         </div>
         <div class="author-stats" aria-label="Статистика автора">
+          ${renderAuthorPortrait(author)}
           <div class="stat"><strong>${author.books.length}</strong><span>произведений</span></div>
           <div class="stat"><strong>${author.totalPages}</strong><span>страниц</span></div>
           <div class="stat"><strong>${author.totalMinutes}</strong><span>мин чтения</span></div>
